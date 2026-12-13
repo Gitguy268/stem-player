@@ -1,3 +1,4 @@
+import { TagRep } from './library/tag-rep.mjs';
 import { V1Controller } from './controllers/v1';
 import { V2Controller } from './controllers/v2';
 import { Player, type LoadedTrack } from './engine/player';
@@ -715,11 +716,15 @@ export class App {
       if (by.size === 4 && audio.length === 4) {
         const folder = (files[0] as File & { webkitRelativePath?: string }).webkitRelativePath?.split('/')[0];
         const title = info.title ?? (folder || `Stems ${this.lib.custom.length + 1}`);
-        const m = await this.lib.addFromFiles(title, Object.fromEntries(by) as Record<Stem, File>, {
-          bpm: info.bpm,
-          colours: info.colours,
-          gainDb: info.gainDb,
-        });
+        const m = await this.lib.addFromFiles(
+          TagRep.repair({ title }).title,
+          Object.fromEntries(by) as Record<Stem, File>,
+          {
+            bpm: info.bpm,
+            colours: info.colours,
+            gainDb: info.gainDb,
+          },
+        );
         this.caption('Added');
         this.renderLists();
         this.jumpIfEmpty(m);
@@ -758,7 +763,8 @@ export class App {
   }
 
   private async splitFile(file: File, title?: string) {
-    const name = title ?? file.name.replace(/\.[^.]+$/, '');
+    const tags = TagRep.repair({ path: file.webkitRelativePath || file.name, title });
+    const name = [tags.artist, tags.title].filter(Boolean).join(' - ') || file.name;
     const go = $('split-go');
     const cancel = $('split-cancel');
     if (!(await this.modelCached())) {

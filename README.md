@@ -153,3 +153,12 @@ Build with `npm run build`. The output in `dist/` is a static site.
 ## Licence
 
 [MIT](LICENSE). The separation model is downloaded at run time and falls outside that grant. See [NOTICE](NOTICE).
+
+## Offline tag repair
+
+New local imports use the compact [Tag-rep-0.2B](https://github.com/Gitguy268/Tag-rep-0.2B) model.
+Before importing, press **Alt+Shift+M** (Option+Shift+M on Mac) and choose
+[tag-rep.tr4](https://huggingface.co/Lucasgitguy-co/Tag-rep-0.2B/resolve/main/tag-rep.tr4)
+to use the full model for this tab. The player reads the file locally. It never writes
+to the source audio. Existing cached entries are unchanged. Ambiguous text can be
+misread. Tag-rep code and weights are covered by [Apache 2.0](LICENSE-Tag-rep.txt).

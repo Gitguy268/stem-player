@@ -58,7 +58,7 @@ stem-player --open   # http://localhost:8791/
 
    On a Mac you can double-click `start.command` instead of these two steps.
 
-5. **Open <http://localhost:8791/>** in your browser. Press `Ctrl+C` in the terminal to stop.
+5. **Open `http://localhost:8791/`** in your browser. Press `Ctrl+C` in the terminal to stop.
 
 > The stem splitter downloads a Demucs model from Hugging Face the first time you use it. That model repository states no licence, so the model is not part of this project and not covered by its licence.
 

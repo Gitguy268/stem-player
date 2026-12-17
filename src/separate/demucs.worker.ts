@@ -63,7 +63,8 @@ async function modelBuffer(): Promise<ArrayBuffer> {
 }
 
 const lvwHash = '2568560a9a7a80000b213abdc3e0236e134e9c4571c7cadb985788b86d61d031';
-const lvwUrl = 'https://huggingface.co/Lucasgitguy-co/LvW-Stems/resolve/main/lvw-stems-fp16.onnx';
+const lvwUrl =
+  'https://huggingface.co/Lucasgitguy-co/LvW-Stems/resolve/28f5c09a028692230ed783438f9815082534c291/lvw-stems-fp16.onnx';
 
 async function localModel() {
   const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu;

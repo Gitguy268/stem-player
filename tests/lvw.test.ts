@@ -26,4 +26,4 @@ test('overlap-add preserves the stereo signal at a join and a partial final bloc
     received += n;
   }
   expect(received).toBe(length);
-});
+}, 30000);

@@ -28,7 +28,12 @@ export class Split {
   private rejecter: ((e: Error) => void) | null = null;
 
   /** Runs one separation. `cancel()` abandons it, and the partial work with it. */
-  run(input: { left: Float32Array; right: Float32Array }, onProgress: (p: SplitProgress) => void) {
+  run(
+    input: { left: Float32Array; right: Float32Array },
+    onProgress: (p: SplitProgress) => void,
+    lvw = false,
+    fallback = false,
+  ) {
     return new Promise<{ stems: Record<Stem, Float32Array[]>; sampleRate: number; provider: string }>(
       (resolve, reject) => {
         this.rejecter = reject;
@@ -60,7 +65,10 @@ export class Split {
           w.terminate();
           reject(new Error(e.message));
         };
-        w.postMessage(input, [input.left.buffer, input.right.buffer]);
+        w.postMessage(
+          { ...input, lvw, server: fallback ? new URL('api/lvw-stems', document.baseURI).href : undefined },
+          [input.left.buffer, input.right.buffer],
+        );
       },
     );
   }

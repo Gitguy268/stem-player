@@ -4,9 +4,9 @@
 
 An unofficial browser replica of both generations of the four-stem hardware music player, in real-time 3D. It splits any song into stems on your own machine.
 
-[Run it](#run-it) · [What it does](#what-it-does) · [Limits](#limits) · [Parity](docs/PARITY.md) · [Contributing](CONTRIBUTING.md)
+[Run it](#run-it) · [What it does](#what-it-does) · [Limits](#limits) · [LvW-Stems](#lvw-stems) · [Parity](docs/PARITY.md) · [Contributing](CONTRIBUTING.md)
 
-![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue) ![Three.js](https://img.shields.io/badge/three.js-0.18x-black) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6) ![No backend](https://img.shields.io/badge/backend-none-lightgrey)
+![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue) ![Three.js](https://img.shields.io/badge/three.js-0.18x-black) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 
 </div>
 
@@ -19,6 +19,7 @@ Not affiliated with or endorsed by the makers of the original devices. No logos,
 | ![Isolating stems, then the loop and speed menu, then turning to the edge buttons](docs/images/handheld.webp) | ![Swapping stems from another song, the loop menu, then turning to the ports](docs/images/speaker.webp) |
 
 <!-- live-links -->
+
 **Live:** [gitguy268.github.io/stem-player](https://gitguy268.github.io/stem-player/) · [stem-player-nine.vercel.app](https://stem-player-nine.vercel.app)
 <!-- /live-links -->
 
@@ -31,6 +32,7 @@ stem-player --open   # http://localhost:8791/
 ```
 
 <!-- run-steps:start -->
+
 ## Run it locally, step by step
 
 1. **Install [Node.js](https://nodejs.org) 22.12** or newer.
@@ -56,9 +58,10 @@ stem-player --open   # http://localhost:8791/
 
    On a Mac you can double-click `start.command` instead of these two steps.
 
-5. **Open <http://localhost:8791/>** in your browser. Press `Ctrl+C` in the terminal to stop.
+5. **Open `http://localhost:8791/`** in your browser. Press `Ctrl+C` in the terminal to stop.
 
 > The stem splitter downloads a Demucs model from Hugging Face the first time you use it. That model repository states no licence, so the model is not part of this project and not covered by its licence.
+
 <!-- run-steps:end -->
 
 ## Run it
@@ -85,7 +88,7 @@ Opening `index.html` directly can't work, because browsers block the audio worke
 
 Both can add music by:
 
-- **Splitting any audio file**, using Demucs through WebGPU. The first split downloads a model of about 172 MB, which then stays in your browser. Your music never leaves your computer.
+- **Splitting any audio file**, using Demucs through WebGPU. The first split downloads a model of about 172 MB, which then stays in your browser. Demucs runs locally.
 - **Importing stems**: four files named `1` to `4`, or `vocals`, `bass`, `drums`, `other`, with an optional `TRACK.txt`.
 - **Demo tracks**, synthesised in code when they are first played.
 
@@ -127,6 +130,12 @@ The side buttons and ports are real controls. Turn the device, or use the Button
 
 ![Edge buttons and ports on both devices](docs/images/edges.webp)
 
+## LvW-Stems
+
+In the Library on either device, select Use LvW-Stems before choosing a song. This experimental model scored 2.55 dB mean SDR on MUSDB18-HQ, below Demucs at 8.38 dB. It downloads about 19 MB from [Hugging Face](https://huggingface.co/Lucasgitguy-co/LvW-Stems). The worker checks the file hash, runs the fp16 graph on WebGPU and reconstructs stereo audio with overlapping Hann windows. It needs a secure context and a GPU that supports shader-f16. The player still keeps the finished song in memory.
+
+The server fallback is optional. To enable it locally, download the same fp16 file from the model page and start the player with `LVW_MODEL=/path/to/lvw-stems-fp16.onnx npm start`. Then check the fallback box in the Library. If WebGPU or the model fails, the worker sends spectral features for each chunk to this site's server. These features contain information about your music. The local server runs the model on the CPU, returns masks and saves no audio. Static hosts cannot provide this endpoint. Leave the box unchecked to keep all processing in your browser.
+
 ## Limits
 
 - Some details are best guesses, including the names of the 8 handheld effects and the speaker's recording gesture. [docs/PARITY.md](docs/PARITY.md) lists each one.
@@ -146,6 +155,8 @@ npm run verify          # lint, format, types, unit tests, build
 npm run check:browser   # needs a build; real input and audio in Chromium, Firefox, WebKit
 npm run check:overlay   # needs docs/reference posters, which are not in the repo
 npm run check:demucs    # downloads the model and runs real splits
+node scripts/check-lvw.mjs song.wav  # use at least 180 seconds of stereo audio
+LVW_MODEL=/path/to/lvw-stems-fp16.onnx node scripts/check-lvw-fallback.mjs
 ```
 
 Build with `npm run build`. The output in `dist/` is a static site.

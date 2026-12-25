@@ -30,11 +30,11 @@
   "dependencies": {
     "demucs-web": "1.0.2",
     "onnxruntime-web": "1.31.1",
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "@types/three": "0.187.0",
+    "@types/three": "0.188.0",
     "eslint": "10.17.0",
     "playwright": "1.66.1",
     "prettier": "3.10.3",

@@ -64,6 +64,10 @@
           <code>4</code>, or <code>vocals</code>, <code>bass</code>, <code>drums</code>, <code>other</code>, become one
           track. <code>TRACK.txt</code> is read if present.
         </p>
+        <label class="check"><input type="checkbox" id="lvw" /> Use LvW-Stems on WebGPU (experimental, 19 MB)</label>
+        <label class="check" id="lvw-options" hidden
+          ><input type="checkbox" id="lvw-server" /> If WebGPU fails, send audio features to this site's server</label
+        >
         <div class="row">
           <label class="btn"
             >Upload files<input id="file-input" type="file" accept="audio/*,.txt" multiple hidden

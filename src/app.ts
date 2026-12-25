@@ -544,6 +544,11 @@ export class App {
       d.querySelector('.close')?.addEventListener('click', () => d.close());
       d.addEventListener('click', (e) => e.target === d && d.close());
     });
+    const lvw = $<HTMLInputElement>('lvw');
+    lvw.onchange = () => {
+      $('lvw-options').hidden = !lvw.checked;
+      $<HTMLInputElement>('lvw-server').checked = false;
+    };
     $<HTMLInputElement>('file-input').addEventListener('change', (e) => this.addFiles(e.target as HTMLInputElement));
     $<HTMLInputElement>('folder-input').addEventListener('change', (e) => this.addFiles(e.target as HTMLInputElement));
     $<HTMLInputElement>('mute-click').addEventListener('change', (e) => {
@@ -761,7 +766,9 @@ export class App {
     const name = title ?? file.name.replace(/\.[^.]+$/, '');
     const go = $('split-go');
     const cancel = $('split-cancel');
-    if (!(await this.modelCached())) {
+    const lvw = $<HTMLInputElement>('lvw').checked;
+    const fallback = lvw && $<HTMLInputElement>('lvw-server').checked;
+    if (!lvw && !(await this.modelCached())) {
       this.setSplit(
         `Splitting uses a ${MODEL_MB} MB model. It downloads once from Hugging Face and stays in this browser. Your music never leaves this computer.`,
         0,
@@ -789,16 +796,21 @@ export class App {
       };
       const input = await decodeForModel(file);
       if (aborted) return;
-      const r = await this.split.run(input, (p) => {
-        const pct = Math.round(p.value * 100);
-        if (p.stage === 'download') this.setSplit(`Downloading model: ${pct} %`, p.value);
-        else if (p.stage === 'prepare') this.setSplit('Preparing the model', 0);
-        else
-          this.setSplit(
-            `Splitting ${name}: ${pct} % (${p.provider === 'webgpu' ? 'graphics card' : 'processor, slower'})`,
-            p.value,
-          );
-      });
+      const r = await this.split.run(
+        input,
+        (p) => {
+          const pct = Math.round(p.value * 100);
+          if (p.stage === 'download') this.setSplit(`Downloading model: ${pct} %`, p.value);
+          else if (p.stage === 'prepare') this.setSplit('Preparing the model', 0);
+          else
+            this.setSplit(
+              `Splitting ${name}: ${pct} % (${p.provider === 'server' ? 'server' : p.provider === 'webgpu' ? 'graphics card' : 'processor, slower'})`,
+              p.value,
+            );
+        },
+        lvw,
+        fallback,
+      );
       this.setSplit('Saving stems', 1);
       m = await this.lib.addFromChannels(name, r.stems, r.sampleRate);
     } finally {

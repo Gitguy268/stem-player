@@ -210,7 +210,7 @@ progress {
   height: 6px;
   accent-color: var(--ink);
 }
-.check {
+.check:not([hidden]) {
   display: block;
   margin-bottom: 8px;
 }

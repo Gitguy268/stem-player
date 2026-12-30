@@ -20,6 +20,10 @@ const types = {
 };
 
 createServer((req, res) => {
+  if (req.url === '/api/lvw-stems' && process.env.LVW_MODEL) {
+    import('./lvw-server.mjs').then(({ separate }) => separate(req, res, port)).catch(() => res.writeHead(500).end());
+    return;
+  }
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   let file = normalize(join(root, url));
   if (!file.startsWith(root)) {

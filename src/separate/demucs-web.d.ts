@@ -13,3 +13,15 @@ declare module 'demucs-web' {
     ): Promise<Record<string, { left: Float32Array; right: Float32Array }>>;
   }
 }
+
+declare module 'demucs-web/fft' {
+  export function stft(signal: Float32Array, fft: number, hop: number): { real: Float32Array; imag: Float32Array };
+  export function istft(
+    real: Float32Array,
+    imag: Float32Array,
+    frames: number,
+    bins: number,
+    fft: number,
+    hop: number,
+  ): Float32Array;
+}
